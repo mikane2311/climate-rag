@@ -1,0 +1,13 @@
+﻿langchain
+langchain-community
+langchain-ollama
+chromadb
+fastapi
+uvicorn[standard]
+python-multipart
+PyPDF2
+pypdf
+tiktoken
+streamlit
+requests
+numpy

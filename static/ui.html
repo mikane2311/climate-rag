@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPCC Climate Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #131920;
+    --surface2: #1a2430;
+    --border: rgba(99,179,137,0.15);
+    --accent: #63b389;
+    --accent2: #4a9e73;
+    --text: #e8ede9;
+    --muted: #6b7e74;
+    --warn: #c4895a;
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background texture ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,179,137,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(74,158,115,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Layout ── */
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 480px;
+  }
+
+  .stack-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── Query box ── */
+  .query-section { margin-bottom: 40px; }
+
+  .query-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .query-wrap {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+
+  .query-wrap:focus-within {
+    border-color: rgba(99,179,137,0.5);
+    box-shadow: 0 0 0 3px rgba(99,179,137,0.07);
+  }
+
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.6;
+    padding: 18px 20px 52px;
+    resize: none;
+    min-height: 110px;
+  }
+
+  textarea::placeholder { color: var(--muted); }
+
+  .query-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .char-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* ── Examples ── */
+  .examples {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .example-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    text-align: left;
+  }
+
+  .example-btn:hover {
+    color: var(--accent);
+    border-color: rgba(99,179,137,0.4);
+  }
+
+  /* ── Submit button ── */
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    font-weight: 500;
+  }
+
+  .submit-btn:hover { background: #7dcba0; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .submit-btn svg { flex-shrink: 0; }
+
+  /* ── Loader ── */
+  .loader {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .loader.active { display: flex; }
+
+  .dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── Result ── */
+  .result {
+    display: none;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .result.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .result-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .answer-body {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 36px;
+    white-space: pre-wrap;
+  }
+
+  /* ── Sources ── */
+  .sources-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .source-item {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 13px;
+  }
+
+  .source-idx {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    min-width: 18px;
+  }
+
+  .source-name {
+    color: var(--text);
+    font-weight: 400;
+    flex: 1;
+  }
+
+  .source-page {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .chunk-note {
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── Error ── */
+  .error-box {
+    display: none;
+    padding: 16px 20px;
+    border: 1px solid rgba(196,137,90,0.3);
+    background: rgba(196,137,90,0.05);
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--warn);
+    line-height: 1.6;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-text {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.3s;
+  }
+
+  .dot.online { background: var(--accent); box-shadow: 0 0 6px rgba(99,179,137,0.5); }
+  .dot.offline { background: var(--warn); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Header -->
+  <header>
+    <div class="header-eyebrow">IPCC AR6 — RAG Interface</div>
+    <h1>Climate <em>Intelligence</em><br>Query System</h1>
+    <p class="header-sub">Retrieval-augmented search across IPCC AR6 synthesis reports. All inference runs locally — no external API calls.</p>
+    <div class="stack-pills">
+      <span class="pill">llama 3.2</span>
+      <span class="pill">Nomic Embeddings</span>
+      <span class="pill">ChromaDB</span>
+      <span class="pill">FastAPI</span>
+      <span class="pill">Ollama</span>
+    </div>
+  </header>
+
+  <!-- Query -->
+  <div class="query-section">
+    <div class="query-label">Query</div>
+    <div class="query-wrap">
+      <textarea id="question" placeholder="e.g. What does IPCC AR6 say about sea level rise projections under SSP5-8.5?" rows="3" maxlength="600"></textarea>
+      <div class="query-footer">
+        <span class="char-count" id="charCount">0 / 600</span>
+        <button class="submit-btn" id="submitBtn" onclick="ask()">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M1 6h10M6 1l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Search
+        </button>
+      </div>
+    </div>
+
+    <div class="examples">
+      <button class="example-btn" onclick="setQ(this)">What is the main cause of recent climate change?</button>
+      <button class="example-btn" onclick="setQ(this)">How much will sea levels rise by 2100?</button>
+      <button class="example-btn" onclick="setQ(this)">Impacts of 1.5°C vs 2°C warming?</button>
+      <button class="example-btn" onclick="setQ(this)">What adaptation strategies does IPCC recommend?</button>
+      <button class="example-btn" onclick="setQ(this)">How do carbon emissions affect global temperature?</button>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div class="loader" id="loader">
+    <div class="dots"><span></span><span></span><span></span></div>
+    Retrieving relevant chunks and generating response…
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="result-header">
+      <span class="result-tag">Response</span>
+      <div class="result-line"></div>
+    </div>
+    <div class="answer-body" id="answerBody"></div>
+    <div class="sources-label">Retrieved Sources</div>
+    <div class="source-list" id="sourceList"></div>
+    <div class="chunk-note" id="chunkNote"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-text">Local inference · No telemetry · IPCC AR6 corpus</span>
+    <span class="status-dot">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">checking api…</span>
+    </span>
+  </footer>
+
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+
+  // ── Char counter ──
+  const ta = document.getElementById('question');
+  ta.addEventListener('input', () => {
+    document.getElementById('charCount').textContent = `${ta.value.length} / 600`;
+  });
+
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask();
+  });
+
+  // ── Example fill ──
+  function setQ(btn) {
+    ta.value = btn.textContent;
+    document.getElementById('charCount').textContent = `${ta.value.length} / 600`;
+    ta.focus();
+  }
+
+  // ── Health check ──
+  async function checkHealth() {
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    try {
+      const r = await fetch(`${API}/health`, { signal: AbortSignal.timeout(3000) });
+      if (r.ok) {
+        const d = await r.json();
+        dot.className = 'dot online';
+        txt.textContent = `api online · ${d.chunks_indexed?.toLocaleString() ?? '—'} chunks indexed`;
+      } else throw new Error();
+    } catch {
+      dot.className = 'dot offline';
+      txt.textContent = 'api offline';
+    }
+  }
+
+  checkHealth();
+  setInterval(checkHealth, 30000);
+
+  // ── Ask ──
+  async function ask() {
+    const q = ta.value.trim();
+    if (!q) return;
+
+    const btn = document.getElementById('submitBtn');
+    const loader = document.getElementById('loader');
+    const result = document.getElementById('result');
+    const errorBox = document.getElementById('errorBox');
+
+    btn.disabled = true;
+    loader.classList.add('active');
+    result.classList.remove('visible');
+    errorBox.classList.remove('visible');
+
+    try {
+      const res = await fetch(`${API}/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q }),
+        signal: AbortSignal.timeout(300000)
+      });
+
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      const data = await res.json();
+
+      // Answer
+      document.getElementById('answerBody').textContent = data.answer;
+
+      // Sources (deduplicated)
+      const seen = new Set();
+      const sources = [];
+      for (const src of data.sources) {
+        const file = (src.source || 'Unknown').replace(/^data[\\\/]/, '');
+        const page = src.page_label ?? src.page ?? 'N/A';
+        const key = `${file}-${page}`;
+        if (!seen.has(key)) { seen.add(key); sources.push({ file, page }); }
+      }
+
+      const list = document.getElementById('sourceList');
+      list.innerHTML = sources.map((s, i) => `
+        <div class="source-item">
+          <span class="source-idx">${String(i + 1).padStart(2, '0')}</span>
+          <span class="source-name">${s.file}</span>
+          <span class="source-page">p. ${s.page}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('chunkNote').textContent =
+        `${data.sources.length} chunk${data.sources.length !== 1 ? 's' : ''} retrieved from vector store`;
+
+      result.classList.add('visible');
+
+    } catch (err) {
+      const msg = err.name === 'TimeoutError'
+        ? 'Request timed out. The model may still be loading — try again.'
+        : err.message.includes('fetch')
+          ? 'Cannot reach API at localhost:8000. Start the backend with:\nuvicorn src.app:app --port 8000'
+          : err.message;
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    } finally {
+      btn.disabled = false;
+      loader.classList.remove('active');
+    }
+  }
+</script>
+</body>
+</html>
