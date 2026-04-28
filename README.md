@@ -23,13 +23,13 @@ This lab builds an end-to-end RAG pipeline that processes 260 pages of official 
 ## Architecture
 
 ```
-┌─────────────┐     POST /ask      ┌──────────────────────────────────────┐
-│  Browser UI │ ─────────────────▶ │            FastAPI Backend           │
-│  static/    │                    │                                      │
-│  ui.html    │ ◀───────────────── │  Retriever (ChromaDB + Nomic)        │
-└─────────────┘   {answer,sources} │      ↓                               │
-                                   │  LCEL Chain (prompt | LLM | parser)  │
-                                   │      ↓                               │
+┌─────────────────┐   POST /ask    ┌──────────────────────────────────────┐
+│   Browser UI    │ ─────────────► │           FastAPI Backend            │
+│   static/       │                │                                      │
+│   ui.html       │ ◄───────────── │  Retriever (ChromaDB + Nomic)        │
+└─────────────────┘  {answer,      │            ↓                         │
+                      sources}     │  LCEL Chain (prompt | LLM | parser)  │
+                                   │            ↓                         │
                                    │  Llama 3.2 (Ollama, local)           │
                                    └──────────────────────────────────────┘
 ```
